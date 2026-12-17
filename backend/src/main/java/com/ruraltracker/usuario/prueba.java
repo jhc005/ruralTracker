@@ -1,3 +1,0 @@
-porno 
-piti 
-enanos
