@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: ruralTracker
+  config:
+    # El .env está en la raíz del proyecto, un nivel por encima de backend/
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    # Supabase puede traer objetos propios en el esquema public
+    baseline-on-migrate: true
+    baseline-version: 0
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${SUPABASE_URL}/auth/v1/.well-known/jwks.json
+          issuer-uri: ${SUPABASE_URL}/auth/v1
+          audiences: authenticated
+          jws-algorithms: ES256
