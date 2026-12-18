@@ -1,5 +1,7 @@
 package com.ruraltracker.usuario.application.dto;
 
-public class UsuarioDTO {
-    
+import java.util.UUID;
+
+/** Lo que se devuelve por la API. */
+public record UsuarioDTO(UUID id, String email, String nombre) {
 }
