@@ -61,6 +61,47 @@ class RuralTrackerApplicationTests {
                 luis, casaDeAna));
     }
 
+    @Test
+    void elMensajeDelPortalNoSeDuplicaYSoloEnlazaLoDelMismoPropietario() {
+        UUID ana = nuevoUsuario(), luis = nuevoUsuario();
+        UUID casa = jdbc.queryForObject(
+                "insert into propiedad (usuario_id, nombre, capacidad) values (?, 'Casa', 4) returning id", UUID.class, ana);
+        UUID reserva = jdbc.queryForObject(
+                "insert into reserva (propiedad_id, usuario_id, fecha_entrada, fecha_salida) values (?, ?, '2027-06-01', '2027-06-03') returning id",
+                UUID.class, casa, ana);
+        String insertar = "insert into mensaje_portal (usuario_id, portal, id_externo, cuerpo, reserva_id) values (?, 'BOOKING', ?, 'Nueva reserva de Marta', ?)";
+
+        // Cada portal puede llamar de forma distinta a la misma casa
+        jdbc.update("insert into conexion_ical (propiedad_id, plataforma, url, nombre_anuncio) values (?, 'BOOKING', 'https://example.test/a.ics', 'Los Cerezos Dos')", casa);
+        assertEquals("Los Cerezos Dos", jdbc.queryForObject(
+                "select nombre_anuncio from conexion_ical where propiedad_id = ?", String.class, casa));
+
+        // Entra como pendiente de analizar
+        UUID mensaje = jdbc.queryForObject(insertar + " returning id", UUID.class, ana, "<abc@booking.test>", reserva);
+        assertEquals("PENDIENTE", jdbc.queryForObject("select estado from mensaje_portal where id = ?", String.class, mensaje));
+
+        // El mismo correo dos veces se rechaza, pero otro propietario puede tener el mismo Message-ID
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(insertar, ana, "<abc@booking.test>", null));
+        assertEquals(1, jdbc.update(insertar, luis, "<abc@booking.test>", null));
+
+        // No se puede enlazar la reserva de otro propietario
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(insertar, luis, "<otro@booking.test>", reserva));
+
+        // Un estado inventado se rechaza
+        assertThrows(DataIntegrityViolationException.class,
+                () -> jdbc.update("update mensaje_portal set estado = 'HECHO' where id = ?", mensaje));
+
+        // La propuesta de la IA se guarda como JSON y se puede consultar
+        jdbc.update("update mensaje_portal set estado = 'ANALIZADO', datos_extraidos = ?::jsonb where id = ?",
+                "{\"huesped\":{\"nombre\":\"Marta\"}}", mensaje);
+        assertEquals("Marta", jdbc.queryForObject(
+                "select datos_extraidos -> 'huesped' ->> 'nombre' from mensaje_portal where id = ?", String.class, mensaje));
+
+        // Si se borra la reserva, el mensaje se conserva
+        jdbc.update("delete from reserva where id = ?", reserva);
+        assertNull(jdbc.queryForObject("select reserva_id from mensaje_portal where id = ?", UUID.class, mensaje));
+    }
+
     private UUID nuevoUsuario() {
         return jdbc.queryForObject(
                 "insert into usuario (auth_user_id, email) values (gen_random_uuid(), 'x@example.test') returning id", UUID.class);
