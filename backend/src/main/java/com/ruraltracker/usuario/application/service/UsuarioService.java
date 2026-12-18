@@ -1,24 +1,21 @@
 package com.ruraltracker.usuario.application.service;
 
-import com.ruraltracker.usuario.domain.inport.ObtenerUsuarioActualUseCase;
 import com.ruraltracker.usuario.domain.model.Usuario;
 import com.ruraltracker.usuario.domain.outport.UsuarioRepositoryPort;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class UsuarioService implements ObtenerUsuarioActualUseCase {
+@RequiredArgsConstructor
+public class UsuarioService {
 
-    private final UsuarioRepositoryPort repositorio;
+    private final UsuarioRepositoryPort usuarioPort;
 
-    public UsuarioService(UsuarioRepositoryPort repositorio) {
-        this.repositorio = repositorio;
-    }
-
-    @Override
+    /** Devuelve el propietario dueño del token, creándolo en su primer acceso. */
     @Transactional
     public Usuario obtenerOCrear(UUID authUserId, String email) {
-        return repositorio.crearOActualizar(authUserId, email);
+        return usuarioPort.crearOActualizar(authUserId, email);
     }
 }
