@@ -1,4 +1,4 @@
-package com.ruraltracker.usuario;
+package com.ruraltracker.usuario.infrastructure.output.jpa;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -6,9 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
+public interface UsuarioJpaRepository extends JpaRepository<UsuarioJpaEntity, UUID> {
 
-    Optional<Usuario> findByAuthUserId(UUID authUserId);
+    Optional<UsuarioJpaEntity> findByAuthUserId(UUID authUserId);
 
     // Atómico: dos peticiones simultáneas en el primer login no chocan
     @Modifying(clearAutomatically = true)

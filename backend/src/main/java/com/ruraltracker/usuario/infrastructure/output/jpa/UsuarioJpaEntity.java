@@ -1,11 +1,15 @@
-package com.ruraltracker.usuario;
+package com.ruraltracker.usuario.infrastructure.output.jpa;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.util.UUID;
 
+/** Fila de la tabla usuario. Solo la conoce la capa de infraestructura. */
 @Entity
 @Table(name = "usuario")
-public class Usuario {
+public class UsuarioJpaEntity {
 
     @Id
     private UUID id;
@@ -19,7 +23,7 @@ public class Usuario {
     @Column(columnDefinition = "text")
     private String nombre;
 
-    protected Usuario() {
+    protected UsuarioJpaEntity() {
     }
 
     public UUID getId() { return id; }
