@@ -33,6 +33,16 @@ public class PagoService {
         return pagoPort.listarPorReserva(reservaId);
     }
 
+    /** Dinero cobrado entre dos fechas (`hasta` excluido), sea cual sea la fecha de la estancia. */
+    @Transactional
+    public List<Pago> cobrosEntre(UUID authUserId, String email, LocalDate desde, LocalDate hasta, UUID propiedadId) {
+        if (!hasta.isAfter(desde)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha final debe ser posterior a la inicial");
+        }
+        UUID usuarioId = usuarioService.obtenerOCrear(authUserId, email).getId();
+        return pagoPort.listarCobrosDelUsuario(usuarioId, desde, hasta, propiedadId);
+    }
+
     @Transactional
     public Pago crear(UUID authUserId, String email, UUID reservaId, PagoDTO.Request datos) {
         comprobarReserva(authUserId, email, reservaId);

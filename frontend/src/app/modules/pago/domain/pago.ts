@@ -34,3 +34,9 @@ export const METODOS: Record<MetodoPago, string> = {
   BIZUM: 'Bizum',
   PLATAFORMA: 'Plataforma',
 }
+
+/** Dinero cobrado en un periodo (sin fianzas), por fecha de cobro. */
+export interface Efectivo {
+  total: number
+  cobros: Pago[]
+}

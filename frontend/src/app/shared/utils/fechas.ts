@@ -33,3 +33,12 @@ export function formatoFecha(iso: string | null): string {
   const [a, m, d] = iso.split('-')
   return `${d}/${m}/${a}`
 }
+
+/** Celdas de un mes en semanas completas (lunes a domingo), con días de los meses vecinos. */
+export function celdasDelMes(primerDia: Date): string[] {
+  const desfase = (primerDia.getDay() + 6) % 7 // lunes = 0
+  const diasMes = new Date(primerDia.getFullYear(), primerDia.getMonth() + 1, 0).getDate()
+  const total = Math.ceil((desfase + diasMes) / 7) * 7
+  const inicio = new Date(primerDia.getFullYear(), primerDia.getMonth(), 1 - desfase)
+  return Array.from({ length: total }, (_, i) => aISO(new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i)))
+}

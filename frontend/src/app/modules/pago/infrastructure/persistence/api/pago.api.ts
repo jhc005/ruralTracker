@@ -1,5 +1,5 @@
 import { apiClient } from '../../../../../core/http/apiClient'
-import type { Pago, PagoRequest } from '../../../domain/pago'
+import type { Efectivo, Pago, PagoRequest } from '../../../domain/pago'
 import type { IPagoRepository } from '../../../domain/pago.repository'
 
 /** Implementa el repositorio llamando al backend. Único sitio con las URLs de pagos. */
@@ -15,6 +15,12 @@ export class PagoApi implements IPagoRepository {
 
   create(reservaId: string, datos: PagoRequest): Promise<Pago> {
     return apiClient.post<Pago>(this.url(reservaId), datos)
+  }
+
+  efectivo(desde: string, hasta: string, propiedadId?: string): Promise<Efectivo> {
+    const filtro = new URLSearchParams({ desde, hasta })
+    if (propiedadId) filtro.set('propiedadId', propiedadId)
+    return apiClient.get<Efectivo>(`/pagos/efectivo?${filtro}`)
   }
 
   delete(reservaId: string, id: string): Promise<void> {

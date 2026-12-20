@@ -253,4 +253,38 @@ class ReservaControllerTest {
         mvc.perform(get("/api/reservas/" + reserva).with(como(ana))).andExpect(status().isNotFound());
         mvc.perform(delete("/api/reservas/" + reserva).with(como(ana))).andExpect(status().isNotFound());
     }
+
+    @Test
+    void elEfectivoSeCuentaPorFechaDeCobroYNoContarFianzas() throws Exception {
+        UUID ana = UUID.randomUUID();
+        String casa = nuevaCasa(ana);
+        String otraCasa = nuevaCasa(ana);
+        String reserva = idDe(enviar(ana, "POST", "/api/reservas", reserva(casa, "2027-02-10", "2027-02-13", "\"importeTotal\":300"))
+                .andExpect(status().isCreated()));
+        String otra = idDe(enviar(ana, "POST", "/api/reservas", reserva(otraCasa, "2027-02-10", "2027-02-12", "\"importeTotal\":100"))
+                .andExpect(status().isCreated()));
+        String url = "/api/reservas/" + reserva + "/pagos";
+
+        // La estancia es en febrero, pero la señal se cobra en diciembre y el resto en febrero
+        enviar(ana, "POST", url, "{\"concepto\":\"SENAL\",\"importe\":100,\"fecha\":\"2026-12-05\"}").andExpect(status().isCreated());
+        enviar(ana, "POST", url, "{\"concepto\":\"RESTO\",\"importe\":200,\"fecha\":\"2027-02-10\"}").andExpect(status().isCreated());
+        enviar(ana, "POST", url, "{\"concepto\":\"FIANZA\",\"importe\":150,\"fecha\":\"2026-12-20\"}").andExpect(status().isCreated());
+        enviar(ana, "POST", "/api/reservas/" + otra + "/pagos",
+                "{\"concepto\":\"SENAL\",\"importe\":40,\"fecha\":\"2026-12-31\"}").andExpect(status().isCreated());
+
+        // Diciembre: la señal de las dos casas; la fianza no cuenta
+        mvc.perform(get("/api/pagos/efectivo?desde=2026-12-01&hasta=2027-01-01").with(como(ana)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(140.00))
+                .andExpect(jsonPath("$.cobros.length()").value(2));
+        // Solo una casa
+        mvc.perform(get("/api/pagos/efectivo?desde=2026-12-01&hasta=2027-01-01&propiedadId=" + casa).with(como(ana)))
+                .andExpect(jsonPath("$.total").value(100.00));
+        // Febrero: el resto
+        mvc.perform(get("/api/pagos/efectivo?desde=2027-02-01&hasta=2027-03-01").with(como(ana)))
+                .andExpect(jsonPath("$.total").value(200.00));
+        // Rango inválido y otro propietario
+        mvc.perform(get("/api/pagos/efectivo?desde=2027-02-01&hasta=2027-02-01").with(como(ana))).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/pagos/efectivo?desde=2026-12-01&hasta=2027-03-01").with(como(UUID.randomUUID())))
+                .andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.cobros.length()").value(0));
+    }
 }

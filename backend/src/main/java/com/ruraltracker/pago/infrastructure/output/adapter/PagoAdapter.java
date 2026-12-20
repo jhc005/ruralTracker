@@ -4,6 +4,7 @@ import com.ruraltracker.pago.domain.model.Pago;
 import com.ruraltracker.pago.domain.outport.PagoRepositoryPort;
 import com.ruraltracker.pago.infrastructure.output.jpa.PagoJpaRepository;
 import com.ruraltracker.pago.mapper.PagoMapper;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,11 @@ public class PagoAdapter implements PagoRepositoryPort {
     @Override
     public boolean reservaEsDelUsuario(UUID reservaId, UUID usuarioId) {
         return repository.reservaEsDelUsuario(reservaId, usuarioId);
+    }
+
+    @Override
+    public List<Pago> listarCobrosDelUsuario(UUID usuarioId, LocalDate desde, LocalDate hasta, UUID propiedadId) {
+        return repository.cobrosDelUsuario(usuarioId, desde, hasta, propiedadId).stream().map(mapper::toDomain).toList();
     }
 
     @Override
