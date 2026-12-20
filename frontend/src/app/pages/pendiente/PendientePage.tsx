@@ -1,4 +1,5 @@
-export default function Pendiente({ titulo }: { titulo: string }) {
+/** Marcador de las secciones que aún no existen. */
+export function PendientePage({ titulo }: { titulo: string }) {
   return (
     <>
       <h2 className="text-2xl font-semibold">{titulo}</h2>

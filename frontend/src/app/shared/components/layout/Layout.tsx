@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
-import { supabase } from '../lib/supabase'
+import { authService } from '../../../core/services/auth.service'
 
 const enlaces = [
   ['/', 'Panel'],
@@ -8,7 +8,8 @@ const enlaces = [
   ['/gastos', 'Gastos'],
 ]
 
-export default function Layout() {
+/** Marco de las pantallas privadas: menú lateral y zona de contenido. */
+export function Layout() {
   return (
     <div className="flex min-h-screen bg-neutral-50 text-neutral-900">
       <aside className="flex w-56 flex-col bg-green-900 p-4 text-white">
@@ -28,7 +29,7 @@ export default function Layout() {
           ))}
         </nav>
         <button
-          onClick={() => supabase.auth.signOut()}
+          onClick={() => authService.cerrarSesion()}
           className="rounded-lg px-3 py-2 text-left hover:bg-white/10"
         >
           Cerrar sesión
