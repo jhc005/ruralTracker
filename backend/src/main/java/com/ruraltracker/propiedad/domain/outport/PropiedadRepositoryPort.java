@@ -15,4 +15,7 @@ public interface PropiedadRepositoryPort {
 
     /** Crea la casa (id nulo) o actualiza una existente. */
     Propiedad guardar(Propiedad propiedad);
+
+    /** Borra la casa y, en cascada, todo lo que cuelga de ella (reservas, pagos, gastos, conexiones). */
+    void eliminar(UUID id, UUID usuarioId);
 }

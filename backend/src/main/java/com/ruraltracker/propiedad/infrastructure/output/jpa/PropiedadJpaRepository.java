@@ -10,4 +10,6 @@ public interface PropiedadJpaRepository extends JpaRepository<PropiedadJpaEntity
     List<PropiedadJpaEntity> findByUsuarioIdOrderByNombre(UUID usuarioId);
 
     Optional<PropiedadJpaEntity> findByIdAndUsuarioId(UUID id, UUID usuarioId);
+
+    void deleteByIdAndUsuarioId(UUID id, UUID usuarioId);
 }

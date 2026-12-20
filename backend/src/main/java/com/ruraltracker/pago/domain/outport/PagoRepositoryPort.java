@@ -1,0 +1,24 @@
+package com.ruraltracker.pago.domain.outport;
+
+import com.ruraltracker.pago.domain.model.Pago;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Lo que el dominio necesita de la persistencia. */
+public interface PagoRepositoryPort {
+
+    /** Los pagos no guardan propietario: se sabe por la reserva a la que pertenecen. */
+    boolean reservaEsDelUsuario(UUID reservaId, UUID usuarioId);
+
+    List<Pago> listarPorReserva(UUID reservaId);
+
+    List<Pago> listarPorReservas(Collection<UUID> reservaIds);
+
+    Optional<Pago> buscarPorId(UUID id, UUID reservaId);
+
+    Pago guardar(Pago pago);
+
+    void eliminar(UUID id, UUID reservaId);
+}

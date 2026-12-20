@@ -7,6 +7,12 @@ import { ToastHost } from './shared/components/toast/ToastHost'
 // Cada pantalla se descarga solo cuando se visita
 const LoginPage = lazy(() => import('./pages/login/LoginPage').then((m) => ({ default: m.LoginPage })))
 const PanelPage = lazy(() => import('./pages/panel/PanelPage').then((m) => ({ default: m.PanelPage })))
+const PropiedadPage = lazy(() =>
+  import('./pages/propiedad/PropiedadPage').then((m) => ({ default: m.PropiedadPage })),
+)
+const ReservaPage = lazy(() =>
+  import('./pages/reserva/ReservaPage').then((m) => ({ default: m.ReservaPage })),
+)
 const PendientePage = lazy(() =>
   import('./pages/pendiente/PendientePage').then((m) => ({ default: m.PendientePage })),
 )
@@ -20,8 +26,8 @@ export default function App() {
           <Route element={<RutaPrivada />}>
             <Route element={<Layout />}>
               <Route path="/" element={<PanelPage />} />
-              <Route path="/propiedades" element={<PendientePage titulo="Propiedades" />} />
-              <Route path="/reservas" element={<PendientePage titulo="Reservas" />} />
+              <Route path="/propiedades" element={<PropiedadPage />} />
+              <Route path="/reservas" element={<ReservaPage />} />
               <Route path="/gastos" element={<PendientePage titulo="Gastos" />} />
             </Route>
           </Route>

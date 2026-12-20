@@ -1,6 +1,7 @@
 package com.ruraltracker;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -85,6 +86,21 @@ class PropiedadControllerTest {
                 .andExpect(status().isNotFound());
         mvc.perform(get("/api/propiedades/" + casaDeAna).with(como(ana)))
                 .andExpect(jsonPath("$.nombre").value("Casa de Ana"));
+    }
+
+    @Test
+    void sePuedeEliminarUnaCasaPeroSoloLaPropia() throws Exception {
+        UUID ana = UUID.randomUUID(), luis = UUID.randomUUID();
+        String casa = crear(ana, "Casa de Ana");
+
+        // Otro propietario no puede borrarla ni saber que existe
+        mvc.perform(delete("/api/propiedades/" + casa).with(como(luis))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/propiedades/" + casa).with(como(ana))).andExpect(status().isOk());
+
+        // Su dueña sí, y después ya no existe
+        mvc.perform(delete("/api/propiedades/" + casa).with(como(ana))).andExpect(status().isNoContent());
+        mvc.perform(get("/api/propiedades/" + casa).with(como(ana))).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/propiedades/" + casa).with(como(ana))).andExpect(status().isNotFound());
     }
 
     @Test

@@ -45,6 +45,13 @@ public class PropiedadService {
         return propiedadPort.guardar(propiedad);
     }
 
+    /** Borra la casa y todo lo que cuelga de ella. 404 si no existe o es de otro propietario. */
+    @Transactional
+    public void eliminar(UUID authUserId, String email, UUID id) {
+        Propiedad propiedad = obtener(authUserId, email, id);
+        propiedadPort.eliminar(propiedad.getId(), propiedad.getUsuarioId());
+    }
+
     private void aplicar(Propiedad propiedad, PropiedadDTO.Request datos) {
         propiedad.setNombre(datos.getNombre().trim());
         propiedad.setDireccion(datos.getDireccion());

@@ -29,6 +29,11 @@ public class PropiedadAdapter implements PropiedadRepositoryPort {
     }
 
     @Override
+    public void eliminar(UUID id, UUID usuarioId) {
+        repository.deleteByIdAndUsuarioId(id, usuarioId);
+    }
+
+    @Override
     public Propiedad guardar(Propiedad propiedad) {
         return mapper.toDomain(repository.save(mapper.toEntity(propiedad)));
     }

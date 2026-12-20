@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +49,12 @@ public class PropiedadController {
     public PropiedadDTO.Response actualizar(
             @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody PropiedadDTO.Request datos) {
         return mapper.toResponse(propiedadService.actualizar(authUserId(jwt), email(jwt), id, datos));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        propiedadService.eliminar(authUserId(jwt), email(jwt), id);
     }
 
     private static UUID authUserId(Jwt jwt) {
