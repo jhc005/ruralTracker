@@ -17,6 +17,10 @@ const GastoPage = lazy(() =>
   import('./pages/gasto/GastoPage').then((m) => ({ default: m.GastoPage })),
 )
 
+const EstadisticaPage = lazy(() =>
+  import('./pages/estadistica/EstadisticaPage').then((m) => ({ default: m.EstadisticaPage })),
+)
+
 export default function App() {
   return (
     <>
@@ -29,6 +33,7 @@ export default function App() {
               <Route path="/propiedades" element={<PropiedadPage />} />
               <Route path="/reservas" element={<ReservaPage />} />
               <Route path="/gastos" element={<GastoPage />} />
+              <Route path="/estadisticas" element={<EstadisticaPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
