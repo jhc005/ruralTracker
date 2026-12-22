@@ -281,8 +281,8 @@ export function ReservaForm({ reservaId, inicial, propiedades, onGuardada, onCer
           {confirmarBorrado && (
             <span className="text-sm">
               ¿Borrarla con sus cobros?{' '}
-              <button type="button" onClick={eliminar} className="text-red-700 underline">Sí, eliminar</button>{' '}
-              <button type="button" onClick={() => setConfirmarBorrado(false)} className="underline">No</button>
+              <button type="button" onClick={eliminar} className="cursor-pointer rounded-md border border-red-700 px-2 py-0.5 text-red-700 transition-colors hover:bg-red-700 hover:text-white">Sí, eliminar</button>{' '}
+              <button type="button" onClick={() => setConfirmarBorrado(false)} className="cursor-pointer rounded-md border border-neutral-300 px-2 py-0.5 transition-colors hover:bg-neutral-800 hover:text-white">No</button>
             </span>
           )}
         </div>

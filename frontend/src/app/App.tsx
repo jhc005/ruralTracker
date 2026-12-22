@@ -13,8 +13,8 @@ const PropiedadPage = lazy(() =>
 const ReservaPage = lazy(() =>
   import('./pages/reserva/ReservaPage').then((m) => ({ default: m.ReservaPage })),
 )
-const PendientePage = lazy(() =>
-  import('./pages/pendiente/PendientePage').then((m) => ({ default: m.PendientePage })),
+const GastoPage = lazy(() =>
+  import('./pages/gasto/GastoPage').then((m) => ({ default: m.GastoPage })),
 )
 
 export default function App() {
@@ -28,7 +28,7 @@ export default function App() {
               <Route path="/" element={<PanelPage />} />
               <Route path="/propiedades" element={<PropiedadPage />} />
               <Route path="/reservas" element={<ReservaPage />} />
-              <Route path="/gastos" element={<PendientePage titulo="Gastos" />} />
+              <Route path="/gastos" element={<GastoPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -102,13 +102,13 @@ export function PropiedadList() {
               No se puede deshacer. Si solo quieres dejar de usarla, desactívala desde Editar.
             </p>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setAEliminar(null)} className="rounded-lg px-4 py-2 hover:bg-neutral-100">
+              <button onClick={() => setAEliminar(null)} className="cursor-pointer rounded-lg border border-neutral-300 px-4 py-2 transition-colors hover:bg-neutral-800 hover:text-white">
                 Cancelar
               </button>
               <button
                 onClick={eliminar}
                 disabled={eliminando}
-                className="rounded-lg bg-red-700 px-4 py-2 text-white disabled:opacity-50"
+                className="cursor-pointer rounded-lg border border-red-700 px-4 py-2 text-red-700 transition-colors hover:bg-red-700 hover:text-white disabled:opacity-50"
               >
                 {eliminando ? 'Eliminando…' : 'Eliminar'}
               </button>

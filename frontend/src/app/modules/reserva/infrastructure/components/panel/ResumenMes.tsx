@@ -5,10 +5,12 @@ import { ESTADOS, ORIGENES, type Reserva } from '../../../domain/reserva'
 interface Props {
   reservas: Reserva[]
   onAbrir: (reservaId: string) => void
+  /** Solo en la vista general, para decir de qué casa es cada reserva. */
+  nombreCasa?: (propiedadId: string) => string
 }
 
 /** Reservas que tocan el mes elegido, en una lista con scroll. */
-export function ResumenMes({ reservas, onAbrir }: Props) {
+export function ResumenMes({ reservas, onAbrir, nombreCasa }: Props) {
   if (reservas.length === 0) return <p className="text-sm text-neutral-500">No hay reservas este mes.</p>
   return (
     <ul className="max-h-72 divide-y divide-neutral-100 overflow-y-auto pr-1">
@@ -20,6 +22,7 @@ export function ResumenMes({ reservas, onAbrir }: Props) {
               <strong className="block truncate">{r.tipo === 'BLOQUEO' ? 'Bloqueo' : r.huesped?.nombre || 'Sin nombre'}</strong>
               <span className="text-neutral-500">
                 {formatoFecha(r.fechaEntrada)} → {formatoFecha(r.fechaSalida)} · {r.noches} n.
+                {nombreCasa && ` · ${nombreCasa(r.propiedadId)}`}
                 {r.origen && ` · ${ORIGENES[r.origen]}`}
                 {r.estado !== 'CONFIRMADA' && ` · ${ESTADOS[r.estado]}`}
               </span>
