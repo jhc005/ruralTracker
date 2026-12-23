@@ -6,6 +6,14 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 )
 
+/** Petición de una aplicación externa (p. ej. una IA) para usar la cuenta. */
+export interface PeticionPermiso {
+  /** Nombre que la aplicación dice tener. */
+  aplicacion: string
+  /** Dirección a la que se entrega el acceso. */
+  destino: string
+}
+
 /** Sesión del usuario. Cada método devuelve el texto del error, o null si todo ha ido bien. */
 export const authService = {
   async iniciarSesion(email: string, password: string): Promise<string | null> {
@@ -25,6 +33,24 @@ export const authService = {
 
   async cerrarSesion(): Promise<void> {
     await supabase.auth.signOut()
+  },
+
+  /** `volverA` trae la dirección a la que ir si el permiso ya estaba concedido. */
+  async consultarPermiso(
+    id: string,
+  ): Promise<{ peticion?: PeticionPermiso; volverA?: string; error?: string }> {
+    const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(id)
+    if (error) return { error: error.message }
+    if (!('authorization_id' in data)) return { volverA: data.redirect_url }
+    return { peticion: { aplicacion: data.client.name, destino: data.redirect_uri } }
+  },
+
+  /** Si va bien, Supabase devuelve el navegador a la aplicación que pidió el permiso. */
+  async responderPermiso(id: string, permitir: boolean): Promise<string | null> {
+    const { error } = permitir
+      ? await supabase.auth.oauth.approveAuthorization(id)
+      : await supabase.auth.oauth.denyAuthorization(id)
+    return error?.message ?? null
   },
 
   /** Token que el backend valida. Lo añade apiClient a cada petición. */

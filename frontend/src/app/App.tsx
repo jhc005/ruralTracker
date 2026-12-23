@@ -6,6 +6,9 @@ import { ToastHost } from './shared/components/toast/ToastHost'
 
 // Cada pantalla se descarga solo cuando se visita
 const LoginPage = lazy(() => import('./pages/login/LoginPage').then((m) => ({ default: m.LoginPage })))
+const PermisoPage = lazy(() =>
+  import('./pages/permiso/PermisoPage').then((m) => ({ default: m.PermisoPage })),
+)
 const PanelPage = lazy(() => import('./pages/panel/PanelPage').then((m) => ({ default: m.PanelPage })))
 const PropiedadPage = lazy(() =>
   import('./pages/propiedad/PropiedadPage').then((m) => ({ default: m.PropiedadPage })),
@@ -28,6 +31,8 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RutaPrivada />}>
+            {/* Dirección que se configura en Supabase (OAuth Server) */}
+            <Route path="/oauth/consent" element={<PermisoPage />} />
             <Route element={<Layout />}>
               <Route path="/" element={<PanelPage />} />
               <Route path="/propiedades" element={<PropiedadPage />} />

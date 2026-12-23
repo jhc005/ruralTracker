@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -110,6 +111,8 @@ public class GastoService {
     }
 
     private void generarPendientes(UUID usuarioId) {
+        // Una consulta de solo lectura (una IA por /mcp) no apunta nada; lo hará la web
+        if (TransactionSynchronizationManager.isCurrentTransactionReadOnly()) return;
         gastoPort.listarRecurrentes(usuarioId).forEach(this::generar);
     }
 
