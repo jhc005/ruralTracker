@@ -8,6 +8,8 @@ const enlaces = [
   ['/reservas', 'Reservas'],
   ['/gastos', 'Gastos'],
   ['/estadisticas', 'Estadísticas'],
+  // En la web las copias no existen: los datos de todos están en la misma base de datos
+  ...(environment.modoLocal ? [['/copias', 'Copias de seguridad']] : []),
 ]
 
 /** Marco de las pantallas privadas: menú lateral y zona de contenido. */

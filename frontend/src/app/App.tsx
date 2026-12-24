@@ -25,6 +25,8 @@ const EstadisticaPage = lazy(() =>
   import('./pages/estadistica/EstadisticaPage').then((m) => ({ default: m.EstadisticaPage })),
 )
 
+const CopiaPage = lazy(() => import('./pages/copia/CopiaPage').then((m) => ({ default: m.CopiaPage })))
+
 export default function App() {
   return (
     <>
@@ -41,6 +43,7 @@ export default function App() {
               <Route path="/reservas" element={<ReservaPage />} />
               <Route path="/gastos" element={<GastoPage />} />
               <Route path="/estadisticas" element={<EstadisticaPage />} />
+              {environment.modoLocal && <Route path="/copias" element={<CopiaPage />} />}
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
