@@ -1,5 +1,6 @@
 package com.ruraltracker.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -19,12 +20,14 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 public class SeguridadLocal {
 
     @Bean
-    SecurityFilterChain filterChainLocal(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChainLocal(
+            HttpSecurity http, @Value("${ruraltracker.local.origen-desarrollo:}") String origenDeDesarrollo)
+            throws Exception {
         return http
                 // Sin cookies ni sesión: las peticiones de otras webs las corta el filtro por su origen
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(new FiltroSoloEsteOrdenador(), AnonymousAuthenticationFilter.class)
+                .addFilterBefore(new FiltroSoloEsteOrdenador(origenDeDesarrollo), AnonymousAuthenticationFilter.class)
                 .addFilterAfter(new FiltroPropietarioLocal(), FiltroSoloEsteOrdenador.class)
                 .authorizeHttpRequests(a -> a.anyRequest().permitAll())
                 .build();

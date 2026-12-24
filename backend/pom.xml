@@ -160,4 +160,59 @@
 		</plugins>
 	</build>
 
+	<profiles>
+		<!-- Programa de la versión local: mete las pantallas dentro del .jar.
+		     Antes hay que ejecutar «npm run build:local» en frontend/ -->
+		<profile>
+			<id>escritorio</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-enforcer-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>pantallas-compiladas</id>
+								<goals>
+									<goal>enforce</goal>
+								</goals>
+								<configuration>
+									<rules>
+										<requireFilesExist>
+											<files>
+												<file>${project.basedir.parent}/frontend/dist-local/index.html</file>
+											</files>
+											<message>Faltan las pantallas: ejecuta antes «npm run build:local» en frontend/</message>
+										</requireFilesExist>
+									</rules>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-resources-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>copiar-pantallas</id>
+								<phase>prepare-package</phase>
+								<goals>
+									<goal>copy-resources</goal>
+								</goals>
+								<configuration>
+									<outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+									<resources>
+										<resource>
+											<directory>${project.basedir.parent}/frontend/dist-local</directory>
+										</resource>
+									</resources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>

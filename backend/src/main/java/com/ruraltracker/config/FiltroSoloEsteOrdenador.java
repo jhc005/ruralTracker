@@ -5,24 +5,31 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.URI;
 import java.util.Set;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Sin inicio de sesión, cualquier web abierta en el navegador podría llamar a la API. Se rechaza lo que
- * no vaya dirigido a este ordenador (protege del «DNS rebinding») o venga de una página de fuera.
+ * no vaya dirigido a este ordenador (protege del «DNS rebinding») o no venga de la propia aplicación,
+ * aunque sea otro programa de este mismo ordenador.
  */
 class FiltroSoloEsteOrdenador extends OncePerRequestFilter {
 
     private static final Set<String> ESTE_ORDENADOR = Set.of("localhost", "127.0.0.1", "[::1]");
+
+    /** Vacío salvo al desarrollar, cuando las pantallas las sirve Vite en otro puerto. */
+    private final String origenDeDesarrollo;
+
+    FiltroSoloEsteOrdenador(String origenDeDesarrollo) {
+        this.origenDeDesarrollo = origenDeDesarrollo;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
             throws ServletException, IOException {
         boolean destinoLocal = ESTE_ORDENADOR.contains(peticion.getServerName());
         String origen = peticion.getHeader("Origin");
-        boolean origenAjeno = origen != null && !esLocal(origen);
+        boolean origenAjeno = origen != null && !esLaPropiaAplicacion(origen, peticion);
         // Un GET desde otra web puede no llevar Origin, pero el navegador sí dice de dónde viene
         boolean apiDesdeOtroSitio = peticion.getRequestURI().startsWith(peticion.getContextPath() + "/api/")
                 && "cross-site".equals(peticion.getHeader("Sec-Fetch-Site"));
@@ -34,12 +41,11 @@ class FiltroSoloEsteOrdenador extends OncePerRequestFilter {
         cadena.doFilter(peticion, respuesta);
     }
 
-    private static boolean esLocal(String origen) {
-        try {
-            String host = URI.create(origen).getHost();
-            return host != null && ESTE_ORDENADOR.contains(host);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
+    private boolean esLaPropiaAplicacion(String origen, HttpServletRequest peticion) {
+        if (origen.equals(origenDeDesarrollo)) return true;
+        // Ya se ha comprobado que el destino es este ordenador: el origen debe ser exactamente el mismo
+        String propio = peticion.getScheme() + "://" + peticion.getServerName();
+        int puerto = peticion.getServerPort();
+        return origen.equals(puerto == 80 ? propio : propio + ":" + puerto);
     }
 }

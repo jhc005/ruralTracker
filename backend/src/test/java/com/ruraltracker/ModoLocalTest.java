@@ -1,6 +1,8 @@
 package com.ruraltracker;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -40,7 +42,7 @@ class ModoLocalTest {
 
     @Test
     void sinTokenSeEntraSiempreComoElMismoPropietario() throws Exception {
-        mvc.perform(post("/api/propiedades").header("Origin", "http://localhost:5173")
+        mvc.perform(post("/api/propiedades").header("Origin", "http://localhost")
                         .contentType(MediaType.APPLICATION_JSON).content(CASA))
                 .andExpect(status().isCreated());
         mvc.perform(get("/api/propiedades"))
@@ -53,7 +55,8 @@ class ModoLocalTest {
 
     @Test
     void rechazaLoQueVieneDeOtraWeb() throws Exception {
-        for (String origen : new String[] {"https://mala.example.test", "http://localhost.example.test", "null"}) {
+        for (String origen : new String[] {
+                "https://mala.example.test", "http://localhost.example.test", "null", "http://localhost:3000"}) {
             mvc.perform(post("/api/propiedades").header("Origin", origen)
                             .contentType(MediaType.APPLICATION_JSON).content(CASA))
                     .andExpect(status().isForbidden());
@@ -67,6 +70,21 @@ class ModoLocalTest {
             peticion.setServerName("mala.example.test");
             return peticion;
         })).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void entregaLaPantallaAlAbrirORecargarCualquierRuta() throws Exception {
+        for (String ruta : new String[] {"/gastos", "/reservas", "/oauth/consent"}) {
+            mvc.perform(get(ruta))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Pantalla de prueba")));
+        }
+    }
+
+    @Test
+    void loQueNoExisteNoSeConfundeConUnaPantalla() throws Exception {
+        mvc.perform(get("/api/no-existe")).andExpect(status().isNotFound());
+        mvc.perform(get("/assets/falta.js")).andExpect(status().isNotFound());
     }
 
     @Test
