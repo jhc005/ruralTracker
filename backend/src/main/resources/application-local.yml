@@ -1,0 +1,19 @@
+# Modo local: sin nube y sin inicio de sesión, para el ordenador de un solo propietario.
+# Se activa con SPRING_PROFILES_ACTIVE=local
+server:
+  # Solo se puede entrar desde este ordenador, no desde otros de la red
+  address: 127.0.0.1
+
+spring:
+  datasource:
+    # Variables propias a propósito: el .env del modo web apunta a la base de datos de la nube
+    url: ${LOCAL_DB_URL:jdbc:postgresql://127.0.0.1:5432/ruraltracker}
+    username: ${LOCAL_DB_USER:ruraltracker}
+    password: ${LOCAL_DB_PASSWORD:}
+  ai:
+    mcp:
+      server:
+        enabled: false
+  autoconfigure:
+    # Sin usuarios ni contraseñas de Spring
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration

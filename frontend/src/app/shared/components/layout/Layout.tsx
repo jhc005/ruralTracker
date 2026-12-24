@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { authService } from '../../../core/services/auth.service'
+import { environment } from '../../../../environments/environment'
 
 const enlaces = [
   ['/', 'Panel'],
@@ -29,12 +30,14 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <button
-          onClick={() => authService.cerrarSesion()}
-          className="rounded-lg px-3 py-2 text-left hover:bg-white/10"
-        >
-          Cerrar sesión
-        </button>
+        {!environment.modoLocal && (
+          <button
+            onClick={() => authService.cerrarSesion()}
+            className="rounded-lg px-3 py-2 text-left hover:bg-white/10"
+          >
+            Cerrar sesión
+          </button>
+        )}
       </aside>
       <main className="min-w-0 flex-1 p-8">
         <Outlet />

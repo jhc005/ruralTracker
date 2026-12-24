@@ -30,6 +30,13 @@ spring:
     # Supabase puede traer objetos propios en el esquema public
     baseline-on-migrate: true
     baseline-version: 0
+
+---
+# Inicio de sesión con Supabase: solo en el modo web, el local no lo usa
+spring:
+  config:
+    activate:
+      on-profile: "!local"
   security:
     oauth2:
       resourceserver:

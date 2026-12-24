@@ -3,6 +3,7 @@ package com.ruraltracker.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,7 +15,9 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthen
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+/** Modo web (nube): se entra con la sesión de Supabase. */
 @Configuration
+@Profile("!local")
 public class SecurityConfig {
 
     @Bean

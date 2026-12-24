@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { environment } from '../environments/environment'
 import { RutaPrivada } from './core/guards/RutaPrivada'
 import { Layout } from './shared/components/layout/Layout'
 import { ToastHost } from './shared/components/toast/ToastHost'
@@ -29,10 +30,11 @@ export default function App() {
     <>
       <Suspense fallback={<p className="p-8 text-neutral-500">Cargando…</p>}>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          {/* En modo local no hay inicio de sesión ni permisos para IA: van al Panel */}
+          {!environment.modoLocal && <Route path="/login" element={<LoginPage />} />}
           <Route element={<RutaPrivada />}>
             {/* Dirección que se configura en Supabase (OAuth Server) */}
-            <Route path="/oauth/consent" element={<PermisoPage />} />
+            {!environment.modoLocal && <Route path="/oauth/consent" element={<PermisoPage />} />}
             <Route element={<Layout />}>
               <Route path="/" element={<PanelPage />} />
               <Route path="/propiedades" element={<PropiedadPage />} />

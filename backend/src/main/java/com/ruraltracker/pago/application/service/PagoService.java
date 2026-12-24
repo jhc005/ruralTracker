@@ -1,7 +1,6 @@
 package com.ruraltracker.pago.application.service;
 
 import com.ruraltracker.pago.application.dto.PagoDTO;
-import com.ruraltracker.pago.domain.model.ConceptoPago;
 import com.ruraltracker.pago.domain.model.Pago;
 import com.ruraltracker.pago.domain.model.ResumenPagos;
 import com.ruraltracker.pago.domain.outport.PagoRepositoryPort;

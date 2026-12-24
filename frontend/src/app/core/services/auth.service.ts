@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
+import { environment } from '../../../environments/environment'
 
 // El cliente de Supabase solo se usa aquí: el resto de la app pide la sesión a este servicio
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-)
+// En modo local no se crea: no hay nube ni claves
+const supabase = environment.modoLocal
+  ? null!
+  : createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
 
 /** Petición de una aplicación externa (p. ej. una IA) para usar la cuenta. */
 export interface PeticionPermiso {
@@ -14,8 +15,7 @@ export interface PeticionPermiso {
   destino: string
 }
 
-/** Sesión del usuario. Cada método devuelve el texto del error, o null si todo ha ido bien. */
-export const authService = {
+const sesionSupabase = {
   async iniciarSesion(email: string, password: string): Promise<string | null> {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     return error?.message ?? null
@@ -65,3 +65,22 @@ export const authService = {
     return () => data.subscription.unsubscribe()
   },
 }
+
+const NO_DISPONIBLE = 'No disponible en la versión local.'
+
+/** Modo local: el único propietario está siempre dentro y no hay token que enviar. */
+const sesionLocal: typeof sesionSupabase = {
+  iniciarSesion: async () => NO_DISPONIBLE,
+  registrar: async () => NO_DISPONIBLE,
+  cerrarSesion: async () => {},
+  consultarPermiso: async () => ({ error: NO_DISPONIBLE }),
+  responderPermiso: async () => NO_DISPONIBLE,
+  obtenerToken: async () => null,
+  alCambiarSesion: (callback) => {
+    callback(true)
+    return () => {}
+  },
+}
+
+/** Sesión del usuario. Cada método devuelve el texto del error, o null si todo ha ido bien. */
+export const authService = environment.modoLocal ? sesionLocal : sesionSupabase
